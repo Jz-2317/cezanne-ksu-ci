@@ -114,6 +114,10 @@ jobs:
           sed -i 's/^CONFIG_MTK_GPU_VERSION=.*/CONFIG_MTK_GPU_VERSION="mali valhall r25p0"/' "$DEFCONFIG_FILE"
           grep -n 'MTK_GPU_VERSION' "$DEFCONFIG_FILE"
 
+          # 开源树只带 teei/300，MIUI14 出厂 config 写 TEE_VERSION="400"，不降会去找不存在的 teei/400/Makefile
+          sed -i 's/^CONFIG_MICROTRUST_TEE_VERSION=.*/CONFIG_MICROTRUST_TEE_VERSION="300"/' "$DEFCONFIG_FILE"
+          grep -n 'MICROTRUST_TEE_VERSION' "$DEFCONFIG_FILE"
+
           # Enable KernelSU while preserving stock ThinLTO & CFI
           if [ "${KSU_FORK}" = "rsuntk" ]; then
             cat >> "$DEFCONFIG_FILE" << 'EOF'
