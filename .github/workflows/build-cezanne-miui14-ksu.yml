@@ -110,6 +110,10 @@ jobs:
           sed -i "s/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=\"${LOCALVERSION}\"/" "$DEFCONFIG_FILE"
           sed -i 's/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/' "$DEFCONFIG_FILE"
 
+          # 开源树只带 mali r19p0/r21p0/r25p0，MIUI14 出厂 config 写的是 r32p1，不降版本会找不到 Mali Makefile
+          sed -i 's/^CONFIG_MTK_GPU_VERSION=.*/CONFIG_MTK_GPU_VERSION="mali valhall r25p0"/' "$DEFCONFIG_FILE"
+          grep -n 'MTK_GPU_VERSION' "$DEFCONFIG_FILE"
+
           # Enable KernelSU while preserving stock ThinLTO & CFI
           if [ "${KSU_FORK}" = "rsuntk" ]; then
             cat >> "$DEFCONFIG_FILE" << 'EOF'
