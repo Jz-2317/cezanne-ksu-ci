@@ -243,6 +243,7 @@ jobs:
         if: success() && steps.compile.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         working-directory: kernel
         run: |
           ls -lh out/arch/arm64/boot/Image.gz
