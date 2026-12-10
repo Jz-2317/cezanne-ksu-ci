@@ -141,6 +141,17 @@ jobs:
           echo "ccflags-y += -I\$(srctree)/$DIR" >> drivers/misc/mediatek/base/power/swpm_v1/Makefile
           tail -2 drivers/misc/mediatek/base/power/swpm_v1/Makefile
 
+      - name: Provide TEE client header for cmdq-sec-gp
+        working-directory: kernel
+        run: |
+          set -e
+          if [ -f include/linux/tee_client_api.h ]; then echo "already present"; exit 0; fi
+          SRC=drivers/misc/mediatek/tkcore/include/linux/tee_client_api.h
+          [ -f "$SRC" ] || SRC=$(find drivers/misc/mediatek -name tee_client_api.h | grep -v teei | head -n1)
+          echo "src: $SRC"
+          cp "$SRC" include/linux/tee_client_api.h
+          ls -l include/linux/tee_client_api.h
+
       - name: Compile kernel (Image.gz)
         id: compile
         working-directory: kernel
