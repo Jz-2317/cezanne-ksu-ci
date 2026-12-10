@@ -145,12 +145,13 @@ jobs:
         working-directory: kernel
         run: |
           set -e
-          if [ -f include/linux/tee_client_api.h ]; then echo "already present"; exit 0; fi
+          if [ -f include/tee_client_api.h ]; then echo "already present"; exit 0; fi
           SRC=drivers/misc/mediatek/tkcore/include/linux/tee_client_api.h
           [ -f "$SRC" ] || SRC=$(find drivers/misc/mediatek -name tee_client_api.h | grep -v teei | head -n1)
           echo "src: $SRC"
+          cp "$SRC" include/tee_client_api.h
           cp "$SRC" include/linux/tee_client_api.h
-          ls -l include/linux/tee_client_api.h
+          ls -l include/tee_client_api.h include/linux/tee_client_api.h
 
       - name: Compile kernel (Image.gz)
         id: compile
