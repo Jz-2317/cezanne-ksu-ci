@@ -172,7 +172,7 @@ jobs:
           echo "build_rc=$RC" >> "$GITHUB_OUTPUT"
 
       - name: Publish error log to Release on failure
-        if: steps.compile.outputs.build_rc != '0'
+        if: failure() || steps.compile.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -191,7 +191,7 @@ jobs:
           exit 1
 
       - name: Verify and publish Image.gz to Release
-        if: steps.compile.outputs.build_rc == '0'
+        if: success() && steps.compile.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: kernel
