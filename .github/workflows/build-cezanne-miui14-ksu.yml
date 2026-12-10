@@ -56,13 +56,21 @@ jobs:
       - name: Download Google Clang 11 (r383902b) and GCC 4.9 toolchains
         run: |
           mkdir -p toolchain/clang
-          curl -fLSs \
+          curl -fLSs --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 20 \
             https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902b.tar.gz \
             | tar -xz -C toolchain/clang
 
-          git clone --depth=1 -b android12L-release \
-            https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 \
-            toolchain/gcc64
+          clone_retry() {
+            local url="$1" dir="$2" i
+            for i in 1 2 3 4 5; do
+              git clone --depth=1 -b android12L-release "$url" "$dir" && return 0
+              echo "clone failed (attempt $i), retrying..."
+              rm -rf "$dir"
+              sleep 10
+            done
+            return 1
+          }
+          clone_retry https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain/gcc64
 
           git clone --depth=1 -b android12L-release \
             https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 \
