@@ -183,6 +183,8 @@ jobs:
           )
 
           make -j"$(nproc)" "${MAKE_ARGS[@]}" "${DEFCONFIG_NAME}" 2>&1 | tee "${GITHUB_WORKSPACE}/build.log"
+          JOBS=${JOBS:-2}
+          make -j"$JOBS" "${MAKE_ARGS[@]}" "${DEFCONFIG_NAME}" 2>&1 | tee "${GITHUB_WORKSPACE}/build.log"
           RC=${PIPESTATUS[0]}
           if [ "$RC" -ne 0 ]; then
             echo "build_rc=$RC" >> "$GITHUB_OUTPUT"
@@ -190,13 +192,13 @@ jobs:
           fi
 
           # Generate SELinux headers required by KernelSU on 4.14
-          make -j"$(nproc)" "${MAKE_ARGS[@]}" \
+          make -j"$JOBS" "${MAKE_ARGS[@]}" \
             security/selinux/flask.h security/selinux/av_permissions.h 2>&1 | tee -a "${GITHUB_WORKSPACE}/build.log" || true
           mkdir -p security/selinux/include
           cp out/security/selinux/flask.h security/selinux/include/flask.h || true
           cp out/security/selinux/av_permissions.h security/selinux/include/av_permissions.h || true
 
-          make -j"$(nproc)" "${MAKE_ARGS[@]}" Image.gz 2>&1 | tee -a "${GITHUB_WORKSPACE}/build.log"
+          make -j"$JOBS" "${MAKE_ARGS[@]}" Image.gz 2>&1 | tee -a "${GITHUB_WORKSPACE}/build.log"
           RC=${PIPESTATUS[0]}
           echo "build_rc=$RC" >> "$GITHUB_OUTPUT"
           [ "$RC" -eq 0 ] || exit 1
@@ -206,6 +208,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          ls -lh "${GITHUB_WORKSPACE}/build.log" || true
           {
             echo "=== MATCHED ERRORS ==="
             grep -n -C 3 -E "error:|undefined reference|ld\.lld:|fatal error:" "${GITHUB_WORKSPACE}/build.log" | tail -n 200 || true
@@ -238,3 +241,12 @@ jobs:
             "${GITHUB_WORKSPACE}/release_out/final.config" \
             --title "cezanne MIUI 14 KernelSU (${KSU_FORK}) Build #${GITHUB_RUN_NUMBER}" \
             --notes "Built for MIUI 14.0.5.0 (4.14.186${LOCALVERSION})"
+
+      - name: Upload build log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 3
