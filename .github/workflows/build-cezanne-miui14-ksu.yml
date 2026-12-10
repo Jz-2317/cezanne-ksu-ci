@@ -145,13 +145,19 @@ jobs:
         working-directory: kernel
         run: |
           set -e
-          if [ -f include/tee_client_api.h ]; then echo "already present"; exit 0; fi
-          SRC=drivers/misc/mediatek/tkcore/include/linux/tee_client_api.h
-          [ -f "$SRC" ] || SRC=$(find drivers/misc/mediatek -name tee_client_api.h | grep -v teei | head -n1)
-          echo "src: $SRC"
-          cp "$SRC" include/tee_client_api.h
-          cp "$SRC" include/linux/tee_client_api.h
-          ls -l include/tee_client_api.h include/linux/tee_client_api.h
+          # 把所有 TEE 相关头平铺进 include/，一次解决 cmdq-sec-gp.h 的传递依赖
+          for d in drivers/misc/mediatek/teei/300/tz_driver/include \
+                   drivers/misc/mediatek/teei/300/common/include \
+                   drivers/misc/mediatek/tkcore/include/linux ; do
+            [ -d "$d" ] || continue
+            echo "-- $d"
+            find "$d" -maxdepth 1 -name '*.h' -print0 | while IFS= read -r -d '' f; do
+              cp -n "$f" include/ 2>/dev/null || true
+            done
+          done
+          ls -1 include/tee*.h include/teei*.h 2>/dev/null | head -20
+          test -f include/tee_client_api.h
+          test -f include/teei_client_main.h
 
       - name: Compile kernel (Image.gz)
         id: compile
