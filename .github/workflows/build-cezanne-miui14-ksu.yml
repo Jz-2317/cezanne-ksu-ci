@@ -118,6 +118,12 @@ jobs:
           sed -i 's/^CONFIG_MICROTRUST_TEE_VERSION=.*/CONFIG_MICROTRUST_TEE_VERSION="300"/' "$DEFCONFIG_FILE"
           grep -n 'MICROTRUST_TEE_VERSION' "$DEFCONFIG_FILE"
 
+          # LTO+CFI 是这轮黑屏的最大嫌疑（4.14 + Clang11 + KSU 组合），先整套关掉做对照
+          for k in LTO THINLTO LTO_CLANG CFI CFI_CLANG CFI_CLANG_SHADOW; do
+            sed -i "s/^CONFIG_${k}=y/# CONFIG_${k} is not set/" "$DEFCONFIG_FILE"
+          done
+          grep -nE 'LTO|CFI' "$DEFCONFIG_FILE" | head -8
+
           # Enable KernelSU while preserving stock ThinLTO & CFI
           if [ "${KSU_FORK}" = "rsuntk" ]; then
             cat >> "$DEFCONFIG_FILE" << 'EOF'
